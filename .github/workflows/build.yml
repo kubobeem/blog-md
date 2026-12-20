@@ -31,6 +31,7 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
           git clone --depth 1 git@github.com:kubobeem/blog.git /tmp/blog-out
+          rm -rf /tmp/blog-out/posts /tmp/blog-out/build.py /tmp/blog-out/make-og.py /tmp/blog-out/.github /tmp/blog-out/README.md
           rsync -a --delete \
             --exclude .git --exclude posts --exclude build.py --exclude make-og.py \
             --exclude .github --exclude README.md \
