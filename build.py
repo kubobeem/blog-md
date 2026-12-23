@@ -206,11 +206,11 @@ page = re.sub(r'<style data-critical>.*?</style>',
               lambda _: TOP_CRITICAL_STYLE, page, count=1, flags=re.S)
 page = re.sub(r'<style data-rest>.*?</style>',
               lambda _: TOP_REST_STYLE, page, count=1, flags=re.S)
-# app.min.js はキャッシュが長いので、app.js のハッシュで URL を変える。
-# HTML と JS の版がずれたまま組み合わさるのを防ぐ。
-import hashlib
-_app_v = hashlib.md5(open(os.path.join(BASE, "app.js"), "rb").read()).hexdigest()[:8]
-page = re.sub(r'/app\.min\.js(?:\?v=[0-9a-f]+)?', f"/app.min.js?v={_app_v}", page, count=1)
+# app.js は小さい（minify後1KB未満）ので外部ファイルにせず HTML 末尾に埋め込む。
+# 1往復減るし、HTML と JS の版ずれも起きない。
+_app_js = open(os.path.join(BASE, "app.min.js"), encoding="utf-8").read().strip()
+page = re.sub(r'<script data-app>.*?</script>',
+              lambda _: f"<script data-app>{_app_js}</script>", page, count=1, flags=re.S)
 open(INDEX, "w", encoding="utf-8", newline="\n").write(minify_html(page))
 
 print(f"{len(items)} posts -> posts.json + index.html prerendered")
@@ -421,7 +421,7 @@ def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, ma
 """
 
 def json_ld(data):
-    return '<script type="application/ld+json">\n' + json.dumps(data, ensure_ascii=False) + "\n</script>"
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>"
 
 def write_page(rel_dir, html_text):
     d = os.path.join(BASE, rel_dir)

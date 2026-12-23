@@ -22,6 +22,12 @@ jobs:
       - run: python build.py
       - run: python make-og.py
       - run: python build.py
+      # 最終出力だけビルドマーカーとビルド専用ファイルを外す。
+      # ソース側の index.html にはマーカーが要る（次回 build の差し替え用）。
+      - name: Strip build markers and build-only files
+        run: |
+          sed -i 's/<!-- \(LIST\|LIST2\|TAGS\):\(START\|END\) -->//g' index.html
+          rm -rf render_md.js app.js app.min.js vendor wrangler.jsonc style.css
       - name: Push HTML to kubobeem/blog
         env:
           DEPLOY_KEY: ${{ secrets.BLOG_DEPLOY_KEY }}

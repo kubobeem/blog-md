@@ -25,7 +25,7 @@ if (!redirectHash()) {
   const label = () => { btn.textContent = isDark() ? "ライトにする" : "ダークにする"; };
   btn.addEventListener("click", () => {
     root.dataset.theme = isDark() ? "light" : "dark";
-    localStorage.setItem("theme", root.dataset.theme);
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
     label();
   });
   label();

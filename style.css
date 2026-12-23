@@ -299,7 +299,7 @@ footer {
   body { padding: 0; font-size: 15px; line-height: 1.7; }
   .wrap { border: 0; padding: 12px 14px 16px; }
   .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "posts" "rest" "side"; }
-  .side { width: auto; margin-top: 20px; }
+  .side { width: auto; margin-top: 20px; font-size: 13px; }
   header h1, header .site-title { font-size: 20px; }
   article h1 { font-size: 17px; }
 
@@ -307,23 +307,21 @@ footer {
 
   table { display: block; max-width: 100%; overflow-x: auto; }
 
-  .side a, .entries a { line-height: 1.7; }
 
   header .desc { font-size: 12px; }
-  .side { font-size: 13px; }
   .side h3 { font-size: 13px; }
   .date { font-size: 12px; }
   .tags, .related, .prevnext { font-size: 12px; }
   pre, code { font-size: 13px; }
   footer { font-size: 12px; }
 
-  .entries a { display: block; padding: 8px 0; }
+  .entries a { display: block; padding: 8px 0; line-height: 1.7; }
   .entries li { padding: 2px 0; }
 
   .theme-toggle { display: inline-block; min-height: 44px; padding: 10px 4px; }
   .back a { display: inline-block; padding: 10px 0; }
   
-  .side a { display: inline-block; padding: 3px 0; }
+  .side a { display: inline-block; padding: 3px 0; line-height: 1.7; }
   .tags a, .related a { display: inline-block; padding: 4px 2px; }
 }
 .comments { margin-top: 2.5em; border-top: 1px solid #ccc; padding-top: 1em; }
