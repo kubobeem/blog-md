@@ -204,6 +204,11 @@ page = re.sub(r'<style data-critical>.*?</style>',
               lambda _: TOP_CRITICAL_STYLE, page, count=1, flags=re.S)
 page = re.sub(r'<style data-rest>.*?</style>',
               lambda _: TOP_REST_STYLE, page, count=1, flags=re.S)
+# app.min.js はキャッシュが長いので、app.js のハッシュで URL を変える。
+# HTML と JS の版がずれたまま組み合わさるのを防ぐ。
+import hashlib
+_app_v = hashlib.md5(open(os.path.join(BASE, "app.js"), "rb").read()).hexdigest()[:8]
+page = re.sub(r'/app\.min\.js(?:\?v=[0-9a-f]+)?', f"/app.min.js?v={_app_v}", page, count=1)
 open(INDEX, "w", encoding="utf-8", newline="\n").write(minify_html(page))
 
 print(f"{len(items)} posts -> posts.json + index.html prerendered")
