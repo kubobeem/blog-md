@@ -113,6 +113,13 @@ function wireMoreButton(posts) {
 const back = `<p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p>`;
 
 async function view(posts) {
+  // #slug 形式の古いリンクは静的ページへ送る。
+  // 本文の markdown はもう配信していないので SPA 表示はできない。
+  if (location.hash.length > 1) {
+    const h = decodeURIComponent(location.hash.slice(1));
+    location.replace(h.startsWith("tag/") ? `/tag/${encodeURIComponent(h.slice(4))}/` : `/${encodeURIComponent(h)}/`);
+    return;
+  }
   const slug = currentSlug();
   const post = posts.find((p) => p.slug === slug);
   const main = document.getElementById("posts");
@@ -218,6 +225,7 @@ async function onRoute() {
 }
 
 (async () => {
+  if (location.hash.length > 1) { await view([]); return; } // #slug は静的ページへ
   scheduleImageLoad(); // カウンタ等の画像は 3 秒後に読み込む
   // 一覧表示（slugなし）なら posts.json は取らない。HTML に一覧が入ってるから。
   if (!currentSlug()) {
