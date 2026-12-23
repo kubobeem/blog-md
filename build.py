@@ -22,6 +22,7 @@ def minify_css(css: str) -> str:
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     css = re.sub(r"\s+", " ", css)
     css = re.sub(r"\s*([{:;,}])\s*", r"\1", css)
+    css = re.sub(r"#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3\b", r"#\1\2\3", css)
     return css.replace(";}", "}").strip()
 
 
@@ -62,8 +63,9 @@ INLINE_STYLE = f"<style data-inline>{INLINE_CSS}</style>"
 # header h1 のルールを壊していたので、ルール単位で振り分ける。
 TOP_DROP = ("article", ".back", ".tags", ".related", ".prevnext", ".notfound",
             "pre", "code", ":not(pre)", "blockquote", "table", "th", "td",
-            ".comments", ".comment", "#comment-form", "header .site-title")
-TOP_REST = (".side", ".theme-toggle", "footer")
+            ".comments", ".comment", "#comment-form", "header .site-title",
+            "header .desc", ".date", ".error")
+TOP_REST = (".side", ".theme-toggle", "footer", "img")
 TOP_VARS = {"--bg", "--panel", "--fg", "--fg-strong", "--muted", "--date",
             "--line", "--line-strong", "--quote-fg", "--link", "--visited",
             "--hover", "--hover-bg", "--error-bg", "--error-line", "--error-fg"}
@@ -173,7 +175,7 @@ def date_label(s):
 entries = []
 for it in ordered:
     s = slug_of(it)
-    entries.append(f'<li><span class="date">{date_label(s)}</span><a href="/{esc(s)}/">{esc(it["title"])}</a></li>')
+    entries.append(f'<li data-d="{date_label(s)}"><a href="/{esc(s)}/">{esc(it["title"])}</a></li>')
 list_html = '<ul class="entries">' + "".join(entries[:12]) + "</ul>"
 list2_html = '<ul class="entries">' + "".join(entries[12:]) + "</ul>"
 
@@ -365,9 +367,9 @@ b.addEventListener('click',function(){r.dataset.theme=isDark()?'light':'dark';lo
 label();})();
 </script>"""
 
-# カウンタは 0.5 秒遅れで読む（全ページ共通）。app.js のトップページと同じ挙動。
+# カウンタは重い（SVG 8KB）ので idle になってから読む（全ページ共通）。
 COUNTER_SCRIPT = """<script>
-setTimeout(function(){document.querySelectorAll(".counter img[data-src]").forEach(function(img){img.src=img.dataset.src;img.removeAttribute("data-src");});},500);
+(function(){function f(){document.querySelectorAll(".counter img[data-src]").forEach(function(img){img.src=img.dataset.src;img.removeAttribute("data-src");});}if("requestIdleCallback" in window)requestIdleCallback(f,{timeout:3000});else setTimeout(f,3000);})();
 </script>"""
 
 # OS のダーク設定を <head> で先に反映する。CSS の @media dark 重複を消した分。
@@ -527,7 +529,7 @@ for it in items:
 for t, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
     hits = [it for it in ordered if t in it["tags"]]
     entries_t = "".join(
-        f'<li><span class="date">{date_label(slug_of(x))}</span><a href="/{esc(slug_of(x))}/">{esc(x["title"])}</a></li>'
+        f'<li data-d="{date_label(slug_of(x))}"><a href="/{esc(slug_of(x))}/">{esc(x["title"])}</a></li>'
         for i, x in enumerate(hits))
     main_html = (f"<h1>タグ: {esc(t)}</h1>\n<ul class=\"entries\">{entries_t}</ul>\n"
                  f"<p class=\"back\"><a href=\"/\">&laquo; 記事一覧へ戻る</a></p>")

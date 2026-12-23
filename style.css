@@ -1,50 +1,28 @@
 :root {
-  color-scheme: light;
-  --bg: #eeeeee;
-  --panel: #fff;
-  --fg: #333;
-  --fg-strong: #444;
-  --muted: #888;
-  --date: #999;
-  --line: #ccc;
-  --line-strong: #999;
-  --pre: #fbfbfb;
-  --code: #f4f4f4;
-  --quote-bg: #fafafa;
-  --quote-fg: #666;
-  --th: #f0f0f0;
-  --link: #0055aa;
-  --visited: #774488;
-  --hover: #cc0000;
-  --hover-bg: #ffffcc;
-  --error-bg: #fff6f6;
-  --error-line: #dbb;
-  --error-fg: #a33;
+  color-scheme: light dark;
+  --bg: light-dark(#eeeeee, #1b1b1b);
+  --panel: light-dark(#fff, #232323);
+  --fg: light-dark(#333, #c9c9c9);
+  --fg-strong: light-dark(#444, #e2e2e2);
+  --muted: light-dark(#888, #8b8b8b);
+  --date: light-dark(#999, #8b8b8b);
+  --line: light-dark(#ccc, #444);
+  --line-strong: light-dark(#999, #666);
+  --pre: light-dark(#fbfbfb, #1a1a1a);
+  --code: light-dark(#f4f4f4, #2b2b2b);
+  --quote-bg: light-dark(#fafafa, #292929);
+  --quote-fg: light-dark(#666, #aaa);
+  --th: light-dark(#f0f0f0, #2e2e2e);
+  --link: light-dark(#0055aa, #7fb2ff);
+  --visited: light-dark(#774488, #c39cff);
+  --hover: light-dark(#cc0000, #ff9090);
+  --hover-bg: light-dark(#ffffcc, #3b3b2a);
+  --error-bg: light-dark(#fff6f6, #2a1d1d);
+  --error-line: light-dark(#dbb, #633);
+  --error-fg: light-dark(#a33, #e99);
 }
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #1b1b1b;
-  --panel: #232323;
-  --fg: #c9c9c9;
-  --fg-strong: #e2e2e2;
-  --muted: #8b8b8b;
-  --date: #8b8b8b;
-  --line: #444;
-  --line-strong: #666;
-  --pre: #1a1a1a;
-  --code: #2b2b2b;
-  --quote-bg: #292929;
-  --quote-fg: #aaa;
-  --th: #2e2e2e;
-  --link: #7fb2ff;
-  --visited: #c39cff;
-  --hover: #ff9090;
-  --hover-bg: #3b3b2a;
-  --error-bg: #2a1d1d;
-  --error-line: #633;
-  --error-fg: #e99;
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 
@@ -170,7 +148,8 @@ main {
   padding: 5px 0;
   border-bottom: 1px dotted var(--line);
 }
-.entries .date {
+.entries li::before {
+  content: attr(data-d);
   display: inline-block;
   width: 76px;
   margin-right: 8px;
@@ -324,7 +303,7 @@ footer {
   header h1, header .site-title { font-size: 20px; }
   article h1 { font-size: 17px; }
 
-  .entries .date { display: block; width: auto; margin: 0 0 2px; font-size: 11px; }
+  .entries li::before { display: block; width: auto; margin: 0 0 2px; font-size: 11px; }
 
   table { display: block; max-width: 100%; overflow-x: auto; }
 
