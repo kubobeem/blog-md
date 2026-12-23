@@ -57,7 +57,7 @@ INLINE_STYLE = f"<style data-inline>{INLINE_CSS}</style>"
 
 # トップページ用CSS: 描画順に合わせて2つに割る。
 # critical は <head>（header と記事一覧の先頭が見えるまで）、
-# rest は sidebar の直前（sidebar と footer 用）。
+# rest は残り一覧の直後・sidebar の直前（sidebar と footer 用）。
 # 記事・コメント・404用セレクタはトップでは落とす。
 # 以前の正規表現pruneはセレクタリストの途中を消して
 # header h1 のルールを壊していたので、ルール単位で振り分ける。
@@ -170,7 +170,8 @@ def date_label(s):
 
 # 一覧のリンクは静的記事ページ（/<slug>/）へ。#slug だと Google は1ページ扱いになる。
 # 全部出す。古い記事への内部リンクがトップから直接届く方が SEO には効く。
-# ただし描画順のために12件で割る: 先頭12件 → sidebar → 残り。
+# ただし描画順のために12件で割る: 先頭12件 → 残り → sidebar。
+# （残りを sidebar より前に置かないとモバイル低速で sidebar 先描画→一覧割り込みのずれが出る）
 # 見た目の並びは style.css の grid-template-areas で戻す。
 entries = []
 for it in ordered:
@@ -201,7 +202,7 @@ def replace_between(text, start, end, new):
 page = replace_between(page, "<!-- LIST:START -->", "<!-- LIST:END -->", list_html)
 page = replace_between(page, "<!-- LIST2:START -->", "<!-- LIST2:END -->", list2_html)
 page = replace_between(page, "<!-- TAGS:START -->", "<!-- TAGS:END -->", tag_html)
-# トップのCSSは critical（head）と rest（sidebar直前）の2つ（何度走らせても同じ結果）。
+# トップのCSSは critical（head）と rest（残り一覧の直後・sidebar直前）の2つ（何度走らせても同じ結果）。
 page = re.sub(r'<style data-critical>.*?</style>',
               lambda _: TOP_CRITICAL_STYLE, page, count=1, flags=re.S)
 page = re.sub(r'<style data-rest>.*?</style>',
