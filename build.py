@@ -68,7 +68,7 @@ TOP_DROP = ("article", ".back", ".tags", ".related", ".prevnext", ".notfound",
 TOP_REST = (".side", ".theme-toggle", "footer", "img")
 TOP_VARS = {"--bg", "--panel", "--fg", "--fg-strong", "--muted", "--date",
             "--line", "--line-strong", "--quote-fg", "--link", "--visited",
-            "--hover", "--hover-bg", "--error-bg", "--error-line", "--error-fg"}
+            "--hover", "--hover-bg"}
 
 def _css_rules(css):
     """(セレクタ, 本体) の列。@media は (前置き, 中身) で返す。"""
@@ -373,13 +373,9 @@ COUNTER_SCRIPT = """<script>
 </script>"""
 
 # OS のダーク設定を <head> で先に反映する。CSS の @media dark 重複を消した分。
-HEAD_THEME_SCRIPT = """<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>"""
+HEAD_THEME_SCRIPT = "<script>try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>"
 
 def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, main_html):
-    dims = ""
-    if og_dims:
-        dims = (f'\n<meta property="og:image:width" content="{og_dims[0]}">'
-                f'\n<meta property="og:image:height" content="{og_dims[1]}">')
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -392,12 +388,8 @@ def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, ma
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{og_image}">{dims}
+<meta property="og:image" content="{og_image}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{esc(title)}">
-<meta name="twitter:description" content="{esc(desc)}">
-<meta name="twitter:image" content="{og_image}">
 <link rel="alternate" type="application/rss+xml" title="日々のメモ" href="/feed.xml">
 <link rel="icon" href="/favicon.svg">
 {INLINE_STYLE}
