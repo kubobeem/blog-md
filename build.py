@@ -54,21 +54,87 @@ build_app_js()
 INLINE_CSS = minify_css(open(os.path.join(BASE, "style.css"), encoding="utf-8").read())
 INLINE_STYLE = f"<style data-inline>{INLINE_CSS}</style>"
 
-# トップページ用CSS: 記事・コメント・404用セレクタを抜いた版をインライン化する。
-def prune_top_css(css: str) -> str:
-    unused = [r"article h1", r"article p", r"article a", r"article h3", r"article",
-              r"\.back", r"\.tags, \.related", r"\.prevnext", r"\.related a",
-              r"\.notfound h2", r"\.notfound p", r"pre", r":not\(pre\) > code",
-              r"code", r"blockquote strong", r"blockquote", r"table", r"th, td", r"th",
-              r"\.comments", r"\.comment-meta span", r"\.comment-meta", r"\.comment p",
-              r"\.comment-none", r"\.comment", r"#comment-form input, #comment-form textarea",
-              r"#comment-form button", r"header \.site-title a:visited",
-              r"header \.site-title a", r"header \.site-title"]
-    for u in unused:
-        css = re.sub(u + r"\s*\{[^}]*\}", "", css)
-    return css
+# トップページ用CSS: 描画順に合わせて2つに割る。
+# critical は <head>（header と記事一覧の先頭が見えるまで）、
+# rest は sidebar の直前（sidebar と footer 用）。
+# 記事・コメント・404用セレクタはトップでは落とす。
+# 以前の正規表現pruneはセレクタリストの途中を消して
+# header h1 のルールを壊していたので、ルール単位で振り分ける。
+TOP_DROP = ("article", ".back", ".tags", ".related", ".prevnext", ".notfound",
+            "pre", "code", ":not(pre)", "blockquote", "table", "th", "td",
+            ".comments", ".comment", "#comment-form", "header .site-title")
+TOP_REST = (".side", ".theme-toggle", "footer")
+TOP_VARS = {"--bg", "--panel", "--fg", "--fg-strong", "--muted", "--date",
+            "--line", "--line-strong", "--quote-fg", "--link", "--visited",
+            "--hover", "--hover-bg", "--error-bg", "--error-line", "--error-fg"}
 
-TOP_STYLE = f"<style data-inline>{minify_css(prune_top_css(open(os.path.join(BASE, 'style.css'), encoding='utf-8').read()))}</style>"
+def _css_rules(css):
+    """(セレクタ, 本体) の列。@media は (前置き, 中身) で返す。"""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    out, i = [], 0
+    while i < len(css):
+        j = css.find("{", i)
+        if j < 0:
+            break
+        sel = css[i:j].strip()
+        depth, k = 1, j + 1
+        while k < len(css) and depth:
+            depth += {"{": 1, "}": -1}.get(css[k], 0)
+            k += 1
+        out.append((sel, css[j + 1:k - 1]))
+        i = k
+    return out
+
+def _top_bucket(sel):
+    if sel.startswith(TOP_DROP):
+        return None
+    if sel.startswith(TOP_REST):
+        return "rest"
+    return "critical"
+
+def split_top_css(css):
+    crit, rest = [], []
+    for sel, body in _css_rules(css):
+        if sel.startswith("@media"):
+            c_in, r_in = [], []
+            for s2, b2 in _css_rules(body):
+                keep = {"critical": [], "rest": []}
+                for one in s2.split(","):
+                    bucket = _top_bucket(one.strip())
+                    if bucket:
+                        keep[bucket].append(one.strip())
+                for bucket, sels in keep.items():
+                    if sels:
+                        (c_in if bucket == "critical" else r_in).append(
+                            ",".join(sels) + "{" + b2.strip() + "}")
+            if c_in:
+                crit.append(sel + "{" + "".join(c_in) + "}")
+            if r_in:
+                rest.append(sel + "{" + "".join(r_in) + "}")
+            continue
+        if sel.startswith(":root"):
+            decls = [d.strip() for d in body.split(";") if d.strip()
+                     and (not d.strip().startswith("--")
+                          or d.split(":")[0].strip() in TOP_VARS)]
+            crit.append(sel + "{" + ";".join(decls) + "}")
+            continue
+        keep = {"critical": [], "rest": []}
+        for one in sel.split(","):
+            bucket = _top_bucket(one.strip())
+            if bucket:
+                keep[bucket].append(one.strip())
+        for bucket, sels in keep.items():
+            if sels:
+                (crit if bucket == "critical" else rest).append(
+                    ",".join(sels) + "{" + body.strip() + "}")
+    # SPA表示（#slug）のとき残り一覧を隠す。inline script が data-spa を立てる。
+    crit.append("html[data-spa] .entries-rest{display:none}")
+    return minify_css("".join(crit)), minify_css("".join(rest))
+
+_top_critical, _top_rest = split_top_css(
+    open(os.path.join(BASE, "style.css"), encoding="utf-8").read())
+TOP_CRITICAL_STYLE = f"<style data-critical>{_top_critical}</style>"
+TOP_REST_STYLE = f"<style data-rest>{_top_rest}</style>"
 
 
 
@@ -101,14 +167,15 @@ def date_label(s):
     return m.group(1) if m else "固定"
 
 # 一覧のリンクは静的記事ページ（/<slug>/）へ。#slug だと Google は1ページ扱いになる。
-# 全部出す。記事は30本ほどで増分は約2KBだけ。古い記事への内部リンクが
-# トップから直接届く方が SEO には効く。「もっと見る」は廃止。
-shown = ordered
+# 全部出す。古い記事への内部リンクがトップから直接届く方が SEO には効く。
+# ただし描画順のために12件で割る: 先頭12件 → sidebar → 残り。
+# 見た目の並びは style.css の grid-template-areas で戻す。
 entries = []
-for it in shown:
+for it in ordered:
     s = slug_of(it)
     entries.append(f'<li><span class="date">{date_label(s)}</span><a href="/{esc(s)}/">{esc(it["title"])}</a></li>')
-list_html = '<ul class="entries">' + "".join(entries) + "</ul>"
+list_html = '<ul class="entries">' + "".join(entries[:12]) + "</ul>"
+list2_html = '<ul class="entries">' + "".join(entries[12:]) + "</ul>"
 
 counts = Counter()
 for it in items:
@@ -129,11 +196,14 @@ def replace_between(text, start, end, new):
     j = text.index(end, i)
     return text[:i] + new + text[j:]
 
-page = replace_between(page, "<!-- LIST:START -->", "<!-- LIST:END -->", "\n  " + list_html + "\n")
+page = replace_between(page, "<!-- LIST:START -->", "<!-- LIST:END -->", list_html)
+page = replace_between(page, "<!-- LIST2:START -->", "<!-- LIST2:END -->", list2_html)
 page = replace_between(page, "<!-- TAGS:START -->", "<!-- TAGS:END -->", tag_html)
-# トップページも CSS インライン化 + Speculation Rules（何度走らせても同じ結果）。
-page = re.sub(r'<link rel="stylesheet" href="/style\.css">|<style data-inline>.*?</style>',
-              lambda _: TOP_STYLE, page, count=1, flags=re.S)
+# トップのCSSは critical（head）と rest（sidebar直前）の2つ（何度走らせても同じ結果）。
+page = re.sub(r'<style data-critical>.*?</style>',
+              lambda _: TOP_CRITICAL_STYLE, page, count=1, flags=re.S)
+page = re.sub(r'<style data-rest>.*?</style>',
+              lambda _: TOP_REST_STYLE, page, count=1, flags=re.S)
 open(INDEX, "w", encoding="utf-8", newline="\n").write(minify_html(page))
 
 print(f"{len(items)} posts -> posts.json + index.html prerendered")
@@ -322,7 +392,7 @@ def page_html(*, title, desc, canonical, og_type, og_image, og_dims, json_ld, ma
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{og_image}">
 <link rel="alternate" type="application/rss+xml" title="日々のメモ" href="/feed.xml">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 312'%3E%3Crect width='312' height='312' fill='white'/%3E %3Cpath d='M191,277c11-13,73,.26,97-35c17-26,11-75,4-104c-7-27-21-56-44-73C191,23,82,45,49,108c-13,24-13,45-13,71c.35,34,13,64,42,84C107,283,138,267,166,280c-.33,.99-.66,2-1,3c-21,1-51,7-72-.25c-12-4-22-14-31-23c-25-24-35-52-36-86C25,78,107,24,198,37c28,4,54,18,72,40c31,37,55,137,19,176c-13,14-34,20-52,24c-15,3-32,10-46,.35Z'/%3E %3Cpath d='M220,133c-1-.66-3-1-4-2c.33-.99,.66-2,1-3c.66,.17,.66,.17,4,1c-.33,1-.66,3-1,4Z'/%3E %3Cpath d='M143,136c.33-1,.66-3,1-4c.99,0,2,0,3,0c0,1,0,3,0,4c-1,0-3,0-4,0Z'/%3E %3Cpath d='M163,196c6,8,11,60,30,48c10-6,6-60-3-66c-.14-.1-2-.6-2-.66c-.53-.1-.9-.11-1,.03c-8,2-25,18-31,3c-1-3-2-7-.59-10c5,.78,6,4,9,8c9-3,18-11,27-9c24,6,24,114-17,77c-8-7-20-42-11-51Z'/%3E %3Cpath d='M178,280c8,3,7,24,7,32c-2,0-4,0-6,0c-1-10-4-22-1-32Z'/%3E %3C/svg%3E">
+<link rel="icon" href="/favicon.svg">
 {INLINE_STYLE}
 {json_ld}
 </head>

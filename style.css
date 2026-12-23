@@ -98,18 +98,28 @@ header .desc {
   color: var(--muted);
 }
 
+/* grid の列を最初から空けておく。aside が後ろの方で届いても
+   main の幅が跳ねない。トップでは記事一覧を12件で割って
+   sidebar を間に挟む（rest が残り）ので、見た目の順番は
+   grid-template-areas で戻す。 */
 .layout {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  grid-template-areas: "posts side" "rest side";
+  column-gap: 24px;
+  align-items: start;
 }
 main {
-  flex: 1;
+  grid-area: posts;
+  min-width: 0;
+}
+.entries-rest {
+  grid-area: rest;
   min-width: 0;
 }
 .side {
+  grid-area: side;
   width: 200px;
-  flex: 0 0 200px;
   font-size: 11px;
   color: var(--quote-fg);
 }
@@ -309,7 +319,7 @@ footer {
 @media (max-width: 640px) {
   body { padding: 0; font-size: 15px; line-height: 1.7; }
   .wrap { border: 0; padding: 12px 14px 16px; }
-  .layout { display: block; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "posts" "rest" "side"; }
   .side { width: auto; margin-top: 20px; }
   header h1, header .site-title { font-size: 20px; }
   article h1 { font-size: 17px; }

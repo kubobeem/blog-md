@@ -116,6 +116,11 @@ async function view(posts) {
   const slug = currentSlug();
   const post = posts.find((p) => p.slug === slug);
   const main = document.getElementById("posts");
+  // トップの一覧は12件で割って sidebar の後ろに残りがある。
+  // 記事・タグ表示では残りを隠し、一覧に戻ったら出す。
+  const rest = document.getElementById("posts-rest");
+  if (rest) rest.style.display = slug ? "none" : "";
+  if (!slug) delete document.documentElement.dataset.spa;
   const sorted = [...posts].sort((a, b) =>
     Number(b.slug.startsWith("pin-")) - Number(a.slug.startsWith("pin-")) || b.slug.localeCompare(a.slug)
   );
@@ -167,11 +172,13 @@ ${back}`;
     if (main.innerHTML !== html) main.innerHTML = html;
     document.title = "404 - 日々のメモ";
   } else {
-    // 一覧は build.py が index.html に全部事前描画済み。同じ内容なら描き直さない（チラつき・ずれ防止）
-    const paged = listPage(sorted);
-    const cur = main.querySelector("ul.entries");
-    const newUl = paged.slice(0, paged.indexOf("</ul>") + 5);
-    if (!cur || cur.outerHTML !== newUl) main.innerHTML = paged;
+    // 一覧は build.py が index.html に事前描画済み（先頭12件＋sidebarの後ろに残り）。
+    // 事前描画が残っていれば描き直さない（チラつき・ずれ防止）。
+    // 記事表示から戻ってきたときだけ全部を main に描き直し、残りは隠したままにする。
+    if (!main.querySelector("ul.entries")) {
+      main.innerHTML = listPage(sorted);
+      if (rest) rest.style.display = "none";
+    }
     wireMoreButton(sorted);
     document.title = "日々のメモ";
   }
