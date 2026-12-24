@@ -1,6 +1,6 @@
 # kubobeem.comをタダで取った
 
-<!-- tags: ドメイン -->
+<!-- tags: このブログ -->
 <!-- desc: Northwest Registered Agentの最初のドメイン無料でkubobeem.comを取得。注文画面ではエラーだったのに認証メールが来て、NSをCloudflareに移して開通した。 -->
 
 Xで「Northwest Registered Agentで最初の.comが無料、置いとく限り更新も無料」って投稿を見た
