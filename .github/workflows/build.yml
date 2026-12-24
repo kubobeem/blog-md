@@ -27,7 +27,7 @@ jobs:
       - name: Strip build markers and build-only files
         run: |
           sed -i 's/<!-- \(LIST\|LIST2\|TAGS\):\(START\|END\) -->//g' index.html
-          rm -rf render_md.js app.js app.min.js vendor wrangler.jsonc style.css
+          rm -rf render_md.js app.js app.min.js vendor wrangler.jsonc style.css comments.js
       - name: Push HTML to kubobeem/blog
         env:
           DEPLOY_KEY: ${{ secrets.BLOG_DEPLOY_KEY }}

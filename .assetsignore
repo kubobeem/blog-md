@@ -7,5 +7,6 @@ app.min.js
 vendor/
 wrangler.jsonc
 style.css
+comments.js
 README.md
 .github/

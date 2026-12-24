@@ -1,4 +1,4 @@
-import html, json, os, re, subprocess
+import hashlib, html, json, os, re, subprocess
 from collections import Counter
 from urllib.parse import quote as urlquote
 import email.utils
@@ -54,6 +54,17 @@ build_app_js()
 
 INLINE_CSS = minify_css(open(os.path.join(BASE, "style.css"), encoding="utf-8").read())
 INLINE_STYLE = f"<style data-inline>{INLINE_CSS}</style>"
+
+# comments.js は内容ハッシュ付きファイル名で出す。URLが中身で決まるので
+# _headers で immutable にでき、再訪時の再検証往復が消える。
+# 元の comments.js はビルド専用（workflow の strip で配信物から外す）。
+_comments_js = open(os.path.join(BASE, "comments.js"), "rb").read()
+COMMENTS_JS = f"comments-{hashlib.sha256(_comments_js).hexdigest()[:8]}.js"
+for _old in os.listdir(BASE):
+    if re.fullmatch(r"comments-[0-9a-f]{8}\.js", _old) and _old != COMMENTS_JS:
+        os.remove(os.path.join(BASE, _old))
+with open(os.path.join(BASE, COMMENTS_JS), "wb") as _f:
+    _f.write(_comments_js)
 
 # トップページ用CSS: 描画順に合わせて2つに割る。
 # critical は <head>（header と記事一覧の先頭が見えるまで）、
@@ -497,7 +508,7 @@ for it in items:
     <button type="submit">書く</button>
   </form>
 </section>
-<script src="/comments.js" defer></script>
+<script src="/{COMMENTS_JS}" defer></script>
 <p class="back"><a href="/">&laquo; 記事一覧へ戻る</a></p>"""
     ld_data = {"@context": "https://schema.org",
                "@type": "BlogPosting" if date_str else "WebPage",
