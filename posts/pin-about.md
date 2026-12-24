@@ -10,6 +10,13 @@ kubobeem。学生。お金はないが時間はあるので、そのぶん手を
 
 やっていることは、電子工作（ESP32 と TFT と MIDI）、Android アプリ、シェーダー、ローカル LLM のチューニング、あとたまに 1990 年代風の Web ページ。どれも「完成した」とは言いにくい状態で、途中の記録が溜まっていく。
 
+## まず読む
+
+- [AIのクオータを42%減らした](/2026-12-24-quota-setsuyaku/)
+- [StrataとDelta-HydraGen、RTX 4060 8GBでどっちが速いか試した](/2026-12-23-strata-vs-delta-hydragen/)
+- [足立レイをbrainfuckで学習してbrainfuckで喋らせる](/2026-12-21-adachi-bf/)
+- [同じMuseなのに、できることが違う](/2026-12-24-same-muse-different-account/)
+
 ## 書いていること
 
 作業メモに近い。うまくいった話より、詰まった話のほうが長くなる。
