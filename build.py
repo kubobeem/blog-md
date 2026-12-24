@@ -156,6 +156,8 @@ for name in sorted(os.listdir(POSTS), reverse=True):
     if not name.endswith(".md"):
         continue
     src = open(os.path.join(POSTS, name), encoding="utf-8").read()
+    if "<!-- hidden -->" in src:  # 非公開（ファイルは残す）
+        continue
     title = (re.search(r"^#\s+(.+)$", src, re.M) or [None, name[:-3]])[1].strip()
     tags = [t.strip() for t in ((TAG_RE.search(src) or [None, ""])[1]).split(",") if t.strip()]
     items.append({"file": f"posts/{name}", "title": title, "tags": tags})
