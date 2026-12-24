@@ -8,5 +8,6 @@ vendor/
 wrangler.jsonc
 style.css
 comments.js
+.gitignore
 README.md
 .github/
