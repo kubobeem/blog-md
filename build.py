@@ -515,8 +515,11 @@ for it in items:
     ld_data = {"@context": "https://schema.org",
                "@type": "BlogPosting" if date_str else "WebPage",
                "headline": it["title"], "description": desc, "image": img,
-               "author": {"@type": "Person", "name": "kubobeem",
-                          "sameAs": ["https://github.com/kubobeem", "https://x.com/qa_a_aa"]},
+               "author": {"@type": "Person", "@id": "https://kubobeem.me/#person",
+                          "name": "くぁー", "alternateName": ["kubobeem", "qa_a_aa"],
+                          "url": "https://kubobeem.me/",
+                          "sameAs": ["https://x.com/qa_a_aa", "https://github.com/kubobeem",
+                                     "https://huggingface.co/kubobeem", "https://kubobeem.tech/"]},
                "mainEntityOfPage": {"@type": "WebPage", "@id": f"{SITE}/{s}/"},
                "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
                    {"@type": "ListItem", "position": 1, "name": "日々のメモ", "item": f"{SITE}/"},
