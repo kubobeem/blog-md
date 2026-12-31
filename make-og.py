@@ -38,7 +38,9 @@ def make(title, out):
     for ln in lines[:3]:
         d.text((x, y), ln, font=f, fill=INK)
         y += int(size * 1.35)
-    d.text((x, H - 96), "kubobeem.tech", font=font(BOLD, 40), fill=BLUE)
+    domain_f = font(BOLD, 40)
+    domain_w = d.textlength("kubobeem.tech", font=domain_f)
+    d.text((W - x - domain_w, H - 96), "kubobeem.tech", font=domain_f, fill=BLUE)
     img.save(out, optimize=True)
 
 def main():
